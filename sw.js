@@ -1,5 +1,5 @@
 /* Service worker: la pagina funziona anche senza rete dopo il primo accesso */
-const V='scheda-v44';
+const V='scheda-v45';
 const FILES=[
   './',
   'index.html',
@@ -11,6 +11,8 @@ const FILES=[
   'bologna-estratto.html',
   'bologna-fonti.html',
   'milano.html',
+  'milano-metodo.html',
+  'milano-fonti.html',
   'napoli.html',
   'napoli-metodo.html',
   'napoli-fonti.html',
