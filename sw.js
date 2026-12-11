@@ -1,5 +1,5 @@
 /* Service worker: la pagina funziona anche senza rete dopo il primo accesso */
-const V='scheda-v47';
+const V='scheda-v48';
 const FILES=[
   './',
   'index.html',
