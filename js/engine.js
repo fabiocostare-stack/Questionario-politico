@@ -144,14 +144,19 @@ function collectBlock(){
       if(!r.ok)throw new Error('http');try{localStorage.setItem(key,'1')}catch(e){}st.textContent='Inviato in forma anonima. Grazie!';cb.disabled=true}
     catch(e){btn.disabled=false;st.textContent='Non sono riuscito a inviare. Riprova più tardi: le tue risposte restano comunque solo sul tuo dispositivo.'}};
   if(!sent)row.appendChild(btn);b.append(lab,row,st);return b}
+function shareBase(){return location.href.split('#')[0]}
+function shareText(){const rows=PARTIES.map(p=>({f:p[2],a:aff(p[3]())})).filter(r=>r.a.c>=10).sort((x,y)=>y.a.pct-x.a.pct);return rows.length?'Ho fatto il test di '+CFG.title+': la mia vicinanza più alta è con '+rows[0].f+' ('+rows[0].a.pct+'%). E tu? Provalo qui (gratis e anonimo):':'Ho provato '+CFG.title+' per confrontare le mie idee sui temi concreti. Provalo anche tu (gratis e anonimo):'}
 function shareBlock(){
+  const base=shareBase(),txt=shareText();
   const b=h('div','sharebox');b.appendChild(h('h3','','Salva o condividi il risultato'));
-  b.appendChild(h('p','small','Il link contiene le tue risposte (solo i numeri, non le domande aperte) e funziona su qualsiasi dispositivo. Non passa da nessun server: resta nel link che copi. Per riprendere su un altro dispositivo apri il link e scegli «Salva come mio profilo».'));
+  b.appendChild(h('p','small','Su WhatsApp e Telegram invii solo un riepilogo e il link pulito al test, senza esporre le tue risposte. «Copia link profilo» contiene invece le tue risposte in forma anonima per riprendere da un altro dispositivo.'));
   const row=h('div','row');const st=h('span','small sharestat');st.setAttribute('role','status');st.setAttribute('aria-live','polite');
   const inp=h('input','linkbox');inp.type='text';inp.readOnly=true;inp.hidden=true;inp.setAttribute('aria-label','Link con le tue risposte');inp.onfocus=()=>inp.select();
-  const c1=h('button','btn ghost','Copia link');c1.type='button';c1.onclick=async()=>{const u=shareURL();inp.value=u;inp.hidden=false;try{await navigator.clipboard.writeText(u);st.textContent='Link copiato.'}catch(e){inp.focus();inp.select();st.textContent='Copialo da qui sotto.'}};
+  const c1=h('button','btn ghost','Copia link profilo');c1.type='button';c1.onclick=async()=>{const u=shareURL();inp.value=u;inp.hidden=false;try{await navigator.clipboard.writeText(u);st.textContent='Link copiato.'}catch(e){inp.focus();inp.select();st.textContent='Copialo da qui sotto.'}};
   const c2=h('button','btn ghost','Salva immagine');c2.type='button';c2.onclick=()=>{st.textContent='Creo l\'immagine…';saveImage(st)};
-  row.append(c1,c2);b.append(row,inp,st);return b}
+  const wa=h('a','btn share-wa','<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.5 14.1c-.2.6-1.3 1.2-1.9 1.3-.5.1-1.1.1-1.8-.1a14 14 0 0 1-5.8-3.8c-1.5-1.5-2.6-3.4-2.9-4.1-.2-.6 0-1.3.4-1.7.4-.4.9-.5 1.2-.5h.8c.2 0 .6 0 .9.7l1 2.4c.1.2.1.5 0 .7l-.5.7c-.2.2-.3.4-.1.7.3.5 1 1.6 2 2.4 1.1.9 1.9 1.1 2.4 1.3.3.1.5 0 .7-.2l.7-.9c.2-.2.4-.3.7-.2l2.3 1.1c.3.2.5.3.6.5s.1.8-.1 1.4z"/></svg>WhatsApp');wa.href='https://wa.me/?text='+encodeURIComponent(txt+' '+base);wa.target='_blank';wa.rel='noopener';
+  const tg=h('a','btn share-tg','<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.5 3.6 2.8 10.8c-1.3.5-1.3 1.3-.2 1.6l4.8 1.5 11.1-7c.5-.3 1-.1.6.2l-9 8.1-.3 4.9c.5 0 .7-.2 1-.5l2.4-2.3 4.9 3.6c.9.5 1.5.2 1.8-.8L23 5.2c.3-1.3-.5-1.9-1.5-1.6z"/></svg>Telegram');tg.href='https://t.me/share/url?url='+encodeURIComponent(base)+'&text='+encodeURIComponent(txt);tg.target='_blank';tg.rel='noopener';
+  row.append(wa,tg,c1,c2);b.append(row,inp,st);return b}
 function save(){if(shared||testRun)return;PR.data[PR.cur]={ans,imp,open,idx,view,guideQuestion,guideReturnIdx,guideSection};persistPR()}
 const $=id=>document.getElementById(id);
 function h(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.innerHTML=W(x);return e}

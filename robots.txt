@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://scheda-politica.fabio-costa-re.workers.dev/sitemap.xml
