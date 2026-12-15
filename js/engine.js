@@ -191,9 +191,19 @@ function makeGuideEntry(n,t,sec){const f=GUIDE_FRAMES[sec],r=GUIDE_REASONS[n];re
 const GUIDE_REASONS=GCFG.reasons||{};
 const GUIDE_DATA={3:EU_GUIDE,4:WAR_GUIDE};
 if(CFG.guide&&!GCFG.sections)for(let s=5;s<=10;s++){const g={};DATA.secs[s].q.forEach(([n,t])=>g[n]=makeGuideEntry(n,t,s));GUIDE_DATA[s]=g}
+function openGuide(secKey,qNum){
+  if(view!=='guide'){guideReturnIdx=idx;if(history&&history.pushState){try{history.pushState({guide:1},'')}catch(e){}}}
+  guideSection=secKey||guideSection||'eco';guideExpandedSection=guideSection;guideDrawerOpen=false;guideQuestion=qNum;view='guide';save();render();window.scrollTo(0,0);
+}
+function exitGuide(fromPop){
+  guideDrawerOpen=false;view='flow';idx=Math.max(0,Math.min(steps.length-1,guideReturnIdx||0));
+  if(!fromPop&&history&&history.state&&history.state.guide){try{history.replaceState(null,'')}catch(e){}}
+  save();render();window.scrollTo(0,0);
+}
 function renderBar(){
   renderProfileMenu();
   const inFlow=view==='flow';$('prog').hidden=view==='intro'||view==='guide';$('sbtn').hidden=view==='intro'||view==='guide';
+  let gb=$('gback');if(!gb){gb=h('button','pill guide-bar-back','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span>Torna alla domanda</span>');gb.id='gback';gb.type='button';gb.onclick=()=>exitGuide();const pr=$('prog');if(pr&&pr.parentNode)pr.parentNode.insertBefore(gb,pr.nextSibling)}gb.hidden=view!=='guide';
   if(view!=='intro'&&view!=='guide'){const a=nAns();$('ptxt').textContent=view==='res'?'Risultato':SECT[steps[idx].s];$('pn').textContent=a+' / '+TOTAL;
     const sg=$('segs');sg.innerHTML='';DATA.secs.forEach((s,i)=>{if(i===OPEN_S)return;const t=s.q.length,d=secCount(i);const e=h('i','','<b style="width:'+(d/t*100)+'%"></b>');sg.appendChild(e)})}
   const m=$('menu');m.hidden=!menuOpen;$('sbtn').setAttribute('aria-expanded',menuOpen);
@@ -242,7 +252,7 @@ function renderFlow(m){
     const sc=h('div','scale');sc.appendChild(ovals(ans[st.n],v=>pick(st.n,v===ans[st.n]?undefined:v),'q'));
     card.appendChild(sc);
     const u=h('div','under');const UR=h('span','underr');const sk=h('button','link','Nessuna opinione');sk.id='q0';sk.setAttribute('aria-pressed',ans[st.n]===0);sk.onclick=()=>pick(st.n,ans[st.n]===0?undefined:0);UR.appendChild(sk);const im=h('button','link','Conta molto per me');im.id='qimp';im.type='button';im.setAttribute('aria-pressed',!!imp[st.n]);im.title='Questa affermazione pesa il doppio nel calcolo (tasto I)';im.onclick=()=>toggleImp(st.n);UR.appendChild(im);
-    if(st.s<GN){const chip=h('button','chip','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8 3v18" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>Guida alla domanda');chip.type='button';chip.onclick=()=>{guideSection=GUIDE_KEYS[st.s]||'eco';guideQuestion=st.n;guideReturnIdx=idx;view='guide';save();render();window.scrollTo(0,0)};u.appendChild(chip)}u.appendChild(UR);card.appendChild(u);
+    if(st.s<GN){const chip=h('button','chip','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8 3v18" fill="none" stroke="currentColor" stroke-width="1.9"/></svg>Guida alla domanda');chip.type='button';chip.onclick=()=>openGuide(GUIDE_KEYS[st.s]||'eco',st.n);u.appendChild(chip)}u.appendChild(UR);card.appendChild(u);
   }
   const pg=h('div','pager');const bk=h('button','btn ghost back','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span>Indietro</span>');bk.setAttribute('aria-label','Indietro');bk.disabled=idx===0;bk.onclick=()=>step(-1);
   const nx=h('button','btn ghost',st.k==='q'&&ans[st.n]!==undefined?'Avanti':'Salta');nx.onclick=()=>step(1);if(st.k==='q')pg.append(bk,nx);else pg.append(bk);
@@ -261,20 +271,20 @@ function renderGuideDrawer(m){
   const head=h('div','guide-drawer-head');head.appendChild(h('h2','','Guide alle domande'));const close=h('button','guide-drawer-close','×');close.setAttribute('aria-label','Chiudi la guida');close.onclick=()=>{guideDrawerOpen=false;render()};head.appendChild(close);panel.appendChild(head);
   panel.appendChild(h('p','guide-drawer-hint','Scegli una domanda per aprire la spiegazione corrispondente.'));
   const groups=DATA.secs.slice(0,OPEN_S).map((sec,i)=>({key:GUIDE_KEYS[i],sec:i,label:sec.t.replace(/^\d+\.\s*/,'' )}));
-  groups.forEach(g=>{const group=h('details','guide-drawer-group');group.setAttribute('name','guide-sections');if(guideExpandedSection===g.key)group.open=true;const summary=h('summary','',g.label);summary.setAttribute('aria-label','Mostra le domande: '+g.label);summary.addEventListener('click',()=>{guideExpandedSection=group.open?'':g.key});group.appendChild(summary);const list=h('nav','guide-drawer-list');list.setAttribute('aria-label','Domande: '+g.label);DATA.secs[g.sec].q.forEach(([n,t])=>{const b=h('button','',esc(n+'. '+t));if(guideSection===g.key&&n===guideQuestion)b.setAttribute('aria-current','true');b.onclick=()=>{guideSection=g.key;guideExpandedSection=g.key;guideDrawerOpen=false;guideQuestion=n;guideReturnIdx=idx;view='guide';save();render();window.scrollTo(0,0)};list.appendChild(b)});group.appendChild(list);panel.appendChild(group)});
+  groups.forEach(g=>{const group=h('details','guide-drawer-group');group.setAttribute('name','guide-sections');if(guideExpandedSection===g.key)group.open=true;const summary=h('summary','',g.label);summary.setAttribute('aria-label','Mostra le domande: '+g.label);summary.addEventListener('click',()=>{guideExpandedSection=group.open?'':g.key});group.appendChild(summary);const list=h('nav','guide-drawer-list');list.setAttribute('aria-label','Domande: '+g.label);DATA.secs[g.sec].q.forEach(([n,t])=>{const b=h('button','',esc(n+'. '+t));if(guideSection===g.key&&n===guideQuestion)b.setAttribute('aria-current','true');b.onclick=()=>openGuide(g.key,n);list.appendChild(b)});group.appendChild(list);panel.appendChild(group)});
   m.append(scrim,panel)
 }
 function renderGuide(m){
   const section=Math.max(0,GUIDE_KEYS.indexOf(guideSection)),key=GUIDE_KEYS[section],title=SECT[section],data=(GCFG.sections&&GCFG.sections[section])||(section===0?null:section===1?WORK_GUIDE:section===2?INST_GUIDE:GUIDE_DATA[section]);
   const layout=h('div','guide-layout'),menu=h('aside','guide-menu'),content=h('div','guide-content');
   menu.appendChild(h('h2','', 'Guida '+title.replace(/^\d+\.\s*/,'' ).toLowerCase()));menu.appendChild(h('p','','Scegli una domanda per raggiungere la relativa spiegazione.'));
-  const back=h('button','btn ghost guide-return','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span>Torna alla domanda</span>');back.onclick=()=>{view='flow';idx=guideReturnIdx;save();render();window.scrollTo(0,0)};menu.appendChild(back);
+  const back=h('button','btn guide-return','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span>Torna alla domanda</span>');back.onclick=()=>exitGuide();menu.appendChild(back);
   const nav=h('nav','guide-nav');nav.setAttribute('aria-label','Domande della guida');
   if(section===0&&!(GCFG.sections&&GCFG.sections[0])){content.appendChild($('economy-guide-template').content.cloneNode(true))}else{
     const hero=h('header','guide-hero');hero.id='guide-top';hero.appendChild(h('div','eyebrow','Guida alle domande'));hero.appendChild(h('h1','',title));hero.appendChild(h('p','','Per ogni affermazione trovi il tema in gioco e alcune ragioni possibili per essere pienamente d’accordo o in disaccordo. Sono spunti per chiarire il significato della domanda, non argomenti esaustivi né indicazioni su quale risposta scegliere.'));content.appendChild(hero);
     DATA.secs[section].q.forEach(([n,t])=>{const g=data[n];if(!g)return;const article=h('article','guide-item');article.id='q'+n;article.appendChild(h('h2','','Domanda '+n));article.appendChild(h('p','guide-question',esc(t)));article.appendChild(h('p','guide-what','<b>Che cosa valuta.</b> '+esc(g.what)));const sides=h('div','guide-sides');const agree=h('section','guide-side');agree.appendChild(h('h3','','Pienamente d’accordo'));agree.appendChild(h('p','',esc(g.agree)));const disagree=h('section','guide-side');disagree.appendChild(h('h3','','Pienamente in disaccordo'));disagree.appendChild(h('p','',esc(g.disagree)));sides.append(agree,disagree);article.appendChild(sides);article.appendChild(h('a','guide-end','Torna su ↑')).setAttribute('href','#guide-top');content.appendChild(article)})
   }
-  content.querySelectorAll('.guide-item').forEach(item=>{const itemN=Number(item.id.slice(1));const itemQ=DATA.secs[section].q.find(([n])=>n===itemN);const b=h('button','',esc(itemQ?itemQ[1]:item.querySelector('h2').textContent));if(guideSection===key&&item.id==='q'+guideQuestion)b.setAttribute('aria-current','true');b.onclick=()=>{guideSection=key;guideQuestion=Number(item.id.slice(1));save();document.getElementById(item.id).scrollIntoView({behavior:'smooth',block:'start'});nav.querySelectorAll('button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','true')};nav.appendChild(b)});
+  content.querySelectorAll('.guide-item').forEach(item=>{const foot=h('div','guide-item-foot');const ib=h('button','guide-item-back','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg><span>Torna alla domanda</span>');ib.type='button';ib.onclick=()=>exitGuide();foot.appendChild(ib);const endA=item.querySelector('.guide-end');if(endA)foot.appendChild(endA);item.appendChild(foot);const itemN=Number(item.id.slice(1));const itemQ=DATA.secs[section].q.find(([n])=>n===itemN);const b=h('button','',esc(itemQ?itemQ[1]:item.querySelector('h2').textContent));if(guideSection===key&&item.id==='q'+guideQuestion)b.setAttribute('aria-current','true');b.onclick=()=>{guideSection=key;guideQuestion=Number(item.id.slice(1));save();document.getElementById(item.id).scrollIntoView({behavior:'smooth',block:'start'});nav.querySelectorAll('button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','true')};nav.appendChild(b)});
   menu.appendChild(nav);layout.append(menu,content);m.appendChild(layout);mountGuideRail(m,key);if(guideDrawerOpen)renderGuideDrawer(m);
   const target=document.getElementById('q'+guideQuestion);if(target)requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));
 }/* risultato */
@@ -426,7 +436,8 @@ function render(){
 $('home').onclick=()=>{if(testRun)exitRandomTest();view='intro';menuOpen=false;save();render();window.scrollTo(0,0)};
 $('sbtn').onclick=()=>{menuOpen=!menuOpen;pmenuOpen=false;renderBar()};$('pbtn').onclick=()=>{pmenuOpen=!pmenuOpen;menuOpen=false;renaming=false;confirmDel=false;renderBar()};
 window.addEventListener('hashchange',()=>{const was=shared;if(!shared)save();if(tryShared()){menuOpen=false;pmenuOpen=false;render();window.scrollTo(0,0)}});
-document.addEventListener('keydown',e=>{if(pmenuOpen&&e.key==='Escape'){pmenuOpen=false;renaming=false;confirmDel=false;renderBar();return}if(guideDrawerOpen&&e.key==='Escape'){guideDrawerOpen=false;render();e.preventDefault();return}if(view!=='flow')return;const t=e.target;if(t&&(t.tagName==='TEXTAREA'||t.tagName==='INPUT'))return;const st=steps[idx];
+window.addEventListener('popstate',()=>{if(view==='guide')exitGuide(true)});
+document.addEventListener('keydown',e=>{if(pmenuOpen&&e.key==='Escape'){pmenuOpen=false;renaming=false;confirmDel=false;renderBar();return}if(guideDrawerOpen&&e.key==='Escape'){guideDrawerOpen=false;render();e.preventDefault();return}if(view==='guide'&&e.key==='Escape'){exitGuide();e.preventDefault();return}if(view!=='flow')return;const t=e.target;if(t&&(t.tagName==='TEXTAREA'||t.tagName==='INPUT'))return;const st=steps[idx];
   if(st.k==='q'&&e.key>='0'&&e.key<='5'){const v=+e.key;pick(st.n,v===0?(ans[st.n]===0?undefined:0):(v===ans[st.n]?undefined:v));e.preventDefault()}
   else if((e.key==='i'||e.key==='I')&&st.k==='q'){toggleImp(st.n);e.preventDefault()}else if(e.key==='ArrowRight'){step(1)}else if(e.key==='ArrowLeft'){step(-1)}else if(e.key==='Enter'&&st.k==='sec'&&t.tagName!=='BUTTON'){step(1)}});
 document.addEventListener('click',e=>{if((menuOpen||pmenuOpen)&&!e.composedPath().some(n=>n.classList&&n.classList.contains('barin'))){menuOpen=false;pmenuOpen=false;renaming=false;confirmDel=false;renderBar()}});
