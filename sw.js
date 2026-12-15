@@ -1,5 +1,5 @@
 /* Service worker: la pagina funziona anche senza rete dopo il primo accesso */
-const V='scheda-v50';
+const V='scheda-v51';
 const FILES=[
   './',
   'index.html',
@@ -25,6 +25,9 @@ const FILES=[
   'rimini.html',
   'rimini-metodo.html',
   'rimini-fonti.html',
+  'roma.html',
+  'roma-metodo.html',
+  'roma-fonti.html',
   'todi.html',
   'varese.html',
   'varese-metodo.html',
@@ -39,6 +42,7 @@ const FILES=[
   'data/parma.js',
   'data/piacenza.js',
   'data/rimini.js',
+  'data/roma.js',
   'data/todi.js',
   'data/varese.js',
   'scheda.webmanifest',
