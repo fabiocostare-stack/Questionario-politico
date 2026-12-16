@@ -2,9 +2,9 @@
    Cosa salva: città, versione del questionario, risposte (0-5), domande segnate "conta molto", giorno (UTC, senza ora).
    Cosa NON salva: indirizzo IP, user-agent, cookie, identificativi, ora esatta. */
 
-const CITIES = new Set(['bologna', 'rimini', 'parma', 'piacenza', 'napoli', 'milano', 'varese', 'roma', 'palermo', 'torino', 'verona']);
-const MAX_BODY = 4096;
-const MAX_Q = 60;
+const CITIES = new Set(['bologna', 'rimini', 'parma', 'piacenza', 'napoli', 'milano', 'varese', 'roma', 'palermo', 'torino', 'verona', 'todi', 'nazionale']);
+const MAX_BODY = 16384;
+const MAX_Q = 250;
 
 function corsHeaders(origin, env) {
   const allowed = (env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -36,7 +36,7 @@ export function validate(p) {
   const answers = {};
   let given = 0;
   for (const k of keys) {
-    if (!/^\d{1,2}$/.test(k)) return null;
+    if (!/^\d{1,3}$/.test(k)) return null;
     const n = Number(k);
     if (n < 1 || n > MAX_Q) return null;
     const val = p.a[k];
