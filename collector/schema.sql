@@ -8,3 +8,12 @@ CREATE TABLE IF NOT EXISTS submissions (
   important TEXT NOT NULL DEFAULT '[]'
 );
 CREATE INDEX IF NOT EXISTS idx_submissions_city ON submissions (city);
+
+-- Contatore giornaliero aggregato (almeno 5 risposte valide): nessuna risposta salvata, nessun identificativo.
+CREATE TABLE IF NOT EXISTS activity_counts (
+  day TEXT NOT NULL,
+  city TEXT NOT NULL,
+  version TEXT NOT NULL,
+  count INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, city, version)
+);

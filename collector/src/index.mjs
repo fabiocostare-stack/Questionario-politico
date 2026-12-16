@@ -55,6 +55,17 @@ export function validate(p) {
   return { city: p.city, version, answers, important };
 }
 
+export function validatePing(p) {
+  if (!p || typeof p !== 'object' || Array.isArray(p)) return null;
+  for (const k of Object.keys(p)) {
+    if (k !== 'city' && k !== 'v') return null;
+  }
+  if (!CITIES.has(p.city)) return null;
+  const version = typeof p.v === 'string' ? p.v : '';
+  if (!/^[A-Za-z0-9._-]{1,32}$/.test(version)) return null;
+  return { city: p.city, version };
+}
+
 function aggregate(rows) {
   const out = {};
   for (const r of rows) {
@@ -104,6 +115,44 @@ export default {
         .bind(day, d.city, d.version, JSON.stringify(d.answers), JSON.stringify(d.important))
         .run();
       return json({ ok: true }, 201, cors);
+    }
+
+    if (url.pathname === '/ping' && request.method === 'POST') {
+      if (!cors) return json({ error: 'origin' }, 403);
+      const text = await request.text();
+      if (text.length > 256) return json({ error: 'size' }, 413, cors);
+      let payload;
+      try {
+        payload = JSON.parse(text);
+      } catch {
+        return json({ error: 'json' }, 400, cors);
+      }
+      const d = validatePing(payload);
+      if (!d) return json({ error: 'invalid' }, 400, cors);
+      const day = new Date().toISOString().slice(0, 10);
+      await env.DB.prepare(
+        'INSERT INTO activity_counts (day, city, version, count) VALUES (?1, ?2, ?3, 1) ON CONFLICT(day, city, version) DO UPDATE SET count = count + 1'
+      )
+        .bind(day, d.city, d.version)
+        .run();
+      return json({ ok: true }, 200, cors);
+    }
+
+    if (url.pathname === '/activity' && request.method === 'GET') {
+      const auth = request.headers.get('Authorization') || '';
+      if (!env.ADMIN_TOKEN || auth !== 'Bearer ' + env.ADMIN_TOKEN) return json({ error: 'unauthorized' }, 401);
+      const city = url.searchParams.get('city');
+      const stmt = city && CITIES.has(city)
+        ? env.DB.prepare('SELECT day, city, version, count FROM activity_counts WHERE city = ?1 ORDER BY day DESC, version ASC LIMIT 5000').bind(city)
+        : env.DB.prepare('SELECT day, city, version, count FROM activity_counts ORDER BY day DESC, city ASC, version ASC LIMIT 5000');
+      const { results } = await stmt.all();
+      const byCity = {};
+      let total = 0;
+      for (const r of results || []) {
+        total += r.count;
+        byCity[r.city] = (byCity[r.city] || 0) + r.count;
+      }
+      return json({ total, byCity, rows: results || [] }, 200);
     }
 
     if (url.pathname === '/stats' && request.method === 'GET') {
