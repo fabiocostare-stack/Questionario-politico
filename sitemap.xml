@@ -41,6 +41,16 @@
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://scheda-politica.fabio-costa-re.workers.dev/palermo.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://scheda-politica.fabio-costa-re.workers.dev/palermo-metodo.html</loc>
+    <lastmod>2026-12-16</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
     <loc>https://scheda-politica.fabio-costa-re.workers.dev/parma.html</loc>
     <lastmod>2026-12-15</lastmod>
     <priority>0.9</priority>
@@ -108,6 +118,11 @@
   <url>
     <loc>https://scheda-politica.fabio-costa-re.workers.dev/napoli-fonti.html</loc>
     <lastmod>2026-12-15</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://scheda-politica.fabio-costa-re.workers.dev/palermo-fonti.html</loc>
+    <lastmod>2026-12-16</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
