@@ -1,5 +1,5 @@
 /* Service worker: la pagina funziona anche senza rete dopo il primo accesso */
-const V='scheda-v53';
+const V='scheda-v54';
 const FILES=[
   './',
   'index.html',
@@ -38,6 +38,9 @@ const FILES=[
   'varese.html',
   'varese-metodo.html',
   'varese-fonti.html',
+  'verona.html',
+  'verona-metodo.html',
+  'verona-fonti.html',
   'css/fonts.css',
   'css/scheda.css',
   'js/engine.js',
@@ -53,6 +56,7 @@ const FILES=[
   'data/todi.js',
   'data/torino.js',
   'data/varese.js',
+  'data/verona.js',
   'scheda.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',
