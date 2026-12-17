@@ -35,7 +35,7 @@ const SUBJ=CFG.subjects;
 const SECT=DATA.secs.map(s=>s.t.replace(/^\d+\.\s*/,''));
 const OPEN_S=CFG.openSection>=0?CFG.openSection:DATA.secs.length, KEY=CFG.legacyKey||'__nessuna__';
 const BAND_MODE=!!CFG.bandMode;
-function bandInfo(pct,c,min=10){if(c<min)return {label:'—',pct:null,text:'—',fill:0};const label=pct>=65?'Molto alta':pct>=52?'Alta':pct>=38?'Media':pct>=25?'Bassa':'Molto bassa';return {label,pct,text:label+' · '+pct+'%',fill:Math.max(6,pct)}}
+function bandInfo(pct,c,min=10){if(c<min)return {label:'—',pct:null,text:'—',fill:0};const label=pct>=60?'Molto alta':pct>=45?'Alta':pct>=30?'Media':pct>=15?'Bassa':'Molto bassa';return {label,pct,text:label+' · '+pct+'%',fill:Math.max(6,pct)}}
 const VOTES={};SUBJ.forEach(s=>VOTES[s.k]={});let fsrc=CFG.layers===false?'prog':'oggi';
 function buildFV(){SUBJ.forEach(s=>{const V=VOTES[s.k];for(const k in V)delete V[k];const D=s.data;for(const n in D){const e=D[n];const p=e[0],o=e[1];const v=(s.single||fsrc==='prog')?p:(o!==null&&o!==undefined?o:p);if(v>0&&!(s.skipTitle&&String(e[2]).includes(s.skipTitle)))V[n]=v}})}buildFV();
 const QTXT={};DATA.secs.forEach((s,i)=>{if(i!==OPEN_S)s.q.forEach(([n,t])=>QTXT[n]=t)});
@@ -166,7 +166,7 @@ const secCount=i=>{const q=DATA.secs[i].q;return i===OPEN_S?q.filter(([n])=>(ope
 /* calcolo */
 function axisScore(a,src){let sum=0,c=0;a.p.forEach(n=>{const v=src[n];if(v>0){sum+=v-3;c++}});a.m.forEach(n=>{const v=src[n];if(v>0){sum-=v-3;c++}});return c>=3?{pos:(sum/c/2+1)/2*100,c}:{c}}
 /* Una coincidenza esatta distingue più chiaramente del semplice "quasi uguale". */
-const matchPoints=[100,60,25,5,0];
+const matchPoints=[100,55,15,0,0];
 const answerWeight=v=>(v===1||v===5)?1.4:(v===2||v===4)?1:.6;
 /* Affinità depurata dal caso e pesata sulle domande che distinguono i partiti e liste.
    1) peso della domanda: le domande su cui i partiti e liste la pensano in modo diverso contano di più (0,4 + deviazione standard dei loro voti);
@@ -181,7 +181,7 @@ function affinity(items,src,min=1){
     let e=0,ew=0;for(let x=1;x<=5;x++){const wx=cnt[x]*answerWeight(x);e+=matchPoints[Math.abs(x-v)]*wx;ew+=wx}
     b+=(ew?e/ew:0)*w*q;wb+=w*q});
   if(c<min)return {c};
-  const raw=t/wt,base=b/wb,adj=BAND_MODE?raw:(base>=99.9?0:(raw-base)/(100-base)*100);
+  const raw=t/wt,base=b/wb,bf=BAND_MODE?base*.5:base,adj=bf>=99.9?0:(raw-bf)/(100-bf)*100;
   return {pct:Math.max(0,Math.min(100,Math.round(adj))),c,raw:Math.round(raw),base:Math.round(base)}}
 function aff(src){const r=affinity(Object.keys(ans),src);return r.pct===undefined?{pct:0,c:r.c}:r}
 const SH={me:'<svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="var(--me)"/></svg>'};SUBJ.forEach(x=>SH[x.k]=x.glyph);
