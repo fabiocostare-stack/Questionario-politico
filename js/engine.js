@@ -1,5 +1,6 @@
 /* Endpoint per l'invio anonimo facoltativo delle statistiche (vedi collector/README.md). Vuoto = funzione disattivata. */
 const COLLECT_URL='https://scheda-politica-stats.fabio-costa-re.workers.dev';
+const SUPPORT_URL='https://ko-fi.com/schedapolitica';
 /* Stili dinamici dei partiti e liste definiti in CFG.subjects */
 (function injectSubjectStyles(){
   if (!CFG || !Array.isArray(CFG.subjects)) return;
@@ -157,6 +158,15 @@ function shareBlock(){
   const wa=h('a','btn share-wa','<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.5 14.1c-.2.6-1.3 1.2-1.9 1.3-.5.1-1.1.1-1.8-.1a14 14 0 0 1-5.8-3.8c-1.5-1.5-2.6-3.4-2.9-4.1-.2-.6 0-1.3.4-1.7.4-.4.9-.5 1.2-.5h.8c.2 0 .6 0 .9.7l1 2.4c.1.2.1.5 0 .7l-.5.7c-.2.2-.3.4-.1.7.3.5 1 1.6 2 2.4 1.1.9 1.9 1.1 2.4 1.3.3.1.5 0 .7-.2l.7-.9c.2-.2.4-.3.7-.2l2.3 1.1c.3.2.5.3.6.5s.1.8-.1 1.4z"/></svg>WhatsApp');wa.href='https://wa.me/?text='+encodeURIComponent(txt+' '+base);wa.target='_blank';wa.rel='noopener';
   const tg=h('a','btn share-tg','<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.5 3.6 2.8 10.8c-1.3.5-1.3 1.3-.2 1.6l4.8 1.5 11.1-7c.5-.3 1-.1.6.2l-9 8.1-.3 4.9c.5 0 .7-.2 1-.5l2.4-2.3 4.9 3.6c.9.5 1.5.2 1.8-.8L23 5.2c.3-1.3-.5-1.9-1.5-1.6z"/></svg>Telegram');tg.href='https://t.me/share/url?url='+encodeURIComponent(base)+'&text='+encodeURIComponent(txt);tg.target='_blank';tg.rel='noopener';
   row.append(wa,tg,c1,c2);b.append(row,inp,st);return b}
+function supportBlock(){
+  const b=h('div','sharebox support');
+  b.appendChild(h('h3','','Sostieni il progetto (facoltativo)'));
+  b.appendChild(h('p','small','Scheda Politica è indipendente, gratuito, senza pubblicità e senza partiti dietro. Se ti è stato utile e vuoi aiutarmi a coprire spese vive e aggiornamenti verso le elezioni, puoi offrire un caffè su Ko-fi.'));
+  const row=h('div','row');
+  const kf=h('a','btn share-kofi','<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 6h12a4 4 0 0 1 0 8h-1.2a6 6 0 0 1-5.8 5H7a5 5 0 0 1-5-5V8a2 2 0 0 1 2-2zm12 6a2 2 0 0 0 0-4h-1v4h1zM4 20h14v2H4v-2z"/></svg>Offri un caffè su Ko-fi');
+  kf.href=SUPPORT_URL;kf.target='_blank';kf.rel='noopener noreferrer';
+  row.appendChild(kf);b.appendChild(row);return b;
+}
 function save(){if(shared||testRun)return;PR.data[PR.cur]={ans,imp,open,idx,view,guideQuestion,guideReturnIdx,guideSection};persistPR()}
 const $=id=>document.getElementById(id);
 function h(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.innerHTML=W(x);return e}
@@ -420,6 +430,7 @@ function renderRes(m){
 
   if(!shared&&!testRun)res.appendChild(shareBlock());
   if(!shared&&!testRun&&COLLECT_URL&&a.length>=10)res.appendChild(collectBlock());
+  if(!shared&&!testRun&&SUPPORT_URL)res.appendChild(supportBlock());
   if(CFG.layers){const fs=h('div','row');fs.style.marginTop='18px';fs.appendChild(h('span','small','Posizioni dei partiti e liste:'));const sf=h('div','seg');
   [['prog','Solo programma'],['oggi','Programma e posizioni recenti']].forEach(([k,l])=>{const b=h('button','',l);b.setAttribute('aria-pressed',k===fsrc);b.onclick=()=>{fsrc=k;buildFV();render()};sf.appendChild(b)});fs.appendChild(sf);res.appendChild(fs)}
   if(shown===null)shown=new Set(nearestParties(4));

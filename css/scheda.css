@@ -195,6 +195,9 @@ p{margin:0}
 .privacy-box a,.collect a{color:var(--me);font-weight:600}
 .collect .consent{display:flex;align-items:flex-start;gap:10px;font-size:14px;margin:14px 0 10px;cursor:pointer}
 .collect .consent input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--me)}
+.sharebox .btn.share-kofi{background:#B45309;border-color:#B45309;color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.sharebox .btn.share-kofi:hover{background:#92400E;border-color:#92400E;color:#fff}
+.sharebox .btn.share-kofi svg{width:17px;height:17px;flex:none}
 .notes-fold{margin-top:10px;font-size:13.5px;color:var(--ink2)}
 .notes-fold summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--ink2);padding:4px 0}
 .notes-fold summary::-webkit-details-marker{display:none}
