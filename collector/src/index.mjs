@@ -66,6 +66,39 @@ export function validatePing(p) {
   return { city: p.city, version };
 }
 
+const SPECIAL_PAGES = {
+  hub: 'hub',
+  privacy: 'privacy',
+  index: 'bologna',
+  'bologna-estratto': 'bologna',
+};
+
+const BOT_UA_RE = /\b(bot|crawl|crawler|spider|slurp|mediapartners|facebookexternalhit|facebot|whatsapp|telegrambot|twitterbot|linkedinbot|discordbot|slackbot|redditbot|applebot|bingpreview|googleother|google-inspectiontool|lighthouse|pagespeed|headlesschrome|phantomjs|playwright|puppeteer|selenium|curl|wget|python-requests|httpx|axios|go-http-client|java\/|ahrefs|semrush|mj12bot|dotbot|bytespider|petalbot|gptbot|claudebot|anthropic-ai|ccbot|yandex|baiduspider|duckduckbot|sogou|exabot|ia_archiver)\b/i;
+
+export function validateVisit(p) {
+  if (!p || typeof p !== 'object' || Array.isArray(p)) return null;
+  for (const k of Object.keys(p)) {
+    if (k !== 'page') return null;
+  }
+  const page = typeof p.page === 'string' ? p.page.toLowerCase().trim() : '';
+  if (!/^[a-z0-9-]{1,48}$/.test(page)) return null;
+  if (Object.prototype.hasOwnProperty.call(SPECIAL_PAGES, page)) {
+    return { page, city: SPECIAL_PAGES[page] };
+  }
+  if (CITIES.has(page)) return { page, city: page };
+  const m = page.match(/^([a-z]+)-(metodo|fonti)$/);
+  if (m && CITIES.has(m[1])) return { page, city: m[1] };
+  return null;
+}
+
+export function isBotRequest(request) {
+  const ua = request.headers.get('User-Agent') || '';
+  if (!ua || ua.length < 15) return true;
+  if (BOT_UA_RE.test(ua)) return true;
+  if (request.cf && request.cf.verifiedBotCategory) return true;
+  return false;
+}
+
 function aggregate(rows) {
   const out = {};
   for (const r of rows) {
@@ -136,6 +169,46 @@ export default {
         .bind(day, d.city, d.version)
         .run();
       return json({ ok: true }, 200, cors);
+    }
+
+    if (url.pathname === '/visit' && request.method === 'POST') {
+      if (!cors) return json({ error: 'origin' }, 403);
+      const text = await request.text();
+      if (text.length > 256) return json({ error: 'size' }, 413, cors);
+      let payload;
+      try {
+        payload = JSON.parse(text);
+      } catch {
+        return json({ error: 'json' }, 400, cors);
+      }
+      const d = validateVisit(payload);
+      if (!d) return json({ error: 'invalid' }, 400, cors);
+      if (isBotRequest(request)) return json({ ok: true, ignored: true }, 200, cors);
+      const day = new Date().toISOString().slice(0, 10);
+      await env.DB.prepare(
+        'INSERT INTO page_views (day, page, city, count) VALUES (?1, ?2, ?3, 1) ON CONFLICT(day, page) DO UPDATE SET count = count + 1'
+      )
+        .bind(day, d.page, d.city)
+        .run();
+      return json({ ok: true }, 200, cors);
+    }
+
+    if (url.pathname === '/visits' && request.method === 'GET') {
+      const auth = request.headers.get('Authorization') || '';
+      if (!env.ADMIN_TOKEN || auth !== 'Bearer ' + env.ADMIN_TOKEN) return json({ error: 'unauthorized' }, 401);
+      const city = url.searchParams.get('city');
+      const validCity = city && (CITIES.has(city) || city === 'hub' || city === 'privacy');
+      const stmt = validCity
+        ? env.DB.prepare('SELECT day, page, city, count FROM page_views WHERE city = ?1 ORDER BY day DESC, count DESC, page ASC LIMIT 5000').bind(city)
+        : env.DB.prepare('SELECT day, page, city, count FROM page_views ORDER BY day DESC, count DESC, page ASC LIMIT 5000');
+      const { results } = await stmt.all();
+      const byCity = {};
+      let total = 0;
+      for (const r of results || []) {
+        total += r.count;
+        byCity[r.city] = (byCity[r.city] || 0) + r.count;
+      }
+      return json({ total, byCity, rows: results || [] }, 200);
     }
 
     if (url.pathname === '/activity' && request.method === 'GET') {

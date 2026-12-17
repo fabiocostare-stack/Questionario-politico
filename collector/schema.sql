@@ -17,3 +17,13 @@ CREATE TABLE IF NOT EXISTS activity_counts (
   count INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (day, city, version)
 );
+
+-- Contatore giornaliero aggregato delle visite per pagina (deduplica per sessione lato browser): nessun dato personale.
+CREATE TABLE IF NOT EXISTS page_views (
+  day TEXT NOT NULL,
+  page TEXT NOT NULL,
+  city TEXT NOT NULL,
+  count INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, page)
+);
+CREATE INDEX IF NOT EXISTS idx_page_views_city ON page_views (city);

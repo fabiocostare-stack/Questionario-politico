@@ -20,6 +20,27 @@
     if (localStorage.getItem(K) === '1') return;
   } catch (e) {}
   if (!/^https?:/.test(location.protocol) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+  try {
+    if (!navigator.webdriver) {
+      var seg = (location.pathname || '/').replace(/\/+$/, '').split('/').pop() || '';
+      if (!seg || seg === 'Questionario-politico') seg = 'index';
+      var page = seg.replace(/\.html?$/i, '').toLowerCase();
+      if (/^[a-z0-9-]{1,48}$/.test(page)) {
+        var vk = 'sp_visit_' + page;
+        var sent = false;
+        try { sent = sessionStorage.getItem(vk) === '1'; } catch (e) {}
+        if (!sent) {
+          try { sessionStorage.setItem(vk, '1'); } catch (e) {}
+          fetch('https://scheda-politica-stats.fabio-costa-re.workers.dev/visit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ page: page }),
+            keepalive: true
+          }).catch(function () {});
+        }
+      }
+    }
+  } catch (e) {}
   var s = document.createElement('script');
   s.type = 'module';
   s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
